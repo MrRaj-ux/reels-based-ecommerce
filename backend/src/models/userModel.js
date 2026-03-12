@@ -5,12 +5,14 @@ const userSchema=mongoose.Schema({
             type : String,
             required : true
       },
-      emial : {
+      email : {
             type : String,
             required : true,
             unique : true
       },
-      password  : String
+      password  : {
+            type : String
+      }
 },{
       timestamps : true
 });
