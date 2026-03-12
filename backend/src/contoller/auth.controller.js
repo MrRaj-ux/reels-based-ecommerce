@@ -1,4 +1,5 @@
 const userModel=require('../models/userModel');
+const foodPatnerModel=require('../models/foodPatner');
 const bcrypt =require('bcrypt');
 const jwt=require('jsonwebtoken');
 
@@ -63,15 +64,76 @@ const userLogin= async (req,res)=>{
 };
 
 const userLogout=(req,res)=>{
-      res.cookie('token',"");
+      res.clearCookie('token');
       res.status(200).json({
             message : "you have been logout"
       })
 
 }
 
+const foodPartnerRegister= async (req,res)=>{
+      const {username,password,email}=req.body;
+
+      const isFoodPartnerRegisted=await foodPatnerModel.findOne({
+            email
+      });
+      if(isFoodPartnerRegisted){
+            return res.status(201).json({
+                  message : "food partner is already registered"
+            });
+      }
+
+      const hashedPassword=await bcrypt.hash(password,10);
+      const foodPartnerCreation=await foodPatnerModel.create({
+            username , email , password : hashedPassword
+      });
+
+      const token=jwt.sign({id : foodPartnerCreation._id},process.env.JWT_SECRET);
+      res.cookie("token",token);
+      res.json({
+            message  : "food partner is registered",
+            foodpatner : {
+                  username : foodPartnerCreation.username,
+                  emial : foodPartnerCreation.email,
+            }
+      })
+}
+
+const foodPatnerLogin= async (req,res)=>{
+      const {email ,password}=req.body;
+
+      const isFoodPartnerAvailable= await foodPatnerModel.findOne({email});
+      if(!isFoodPartnerAvailable){
+            return res.status(401).json({
+                  message : "No account of food patner"
+            });
+      }
+
+      const foodPatner=await bcrypt.compare(password,isFoodPartnerAvailable.password);
+      const token=jwt.sign({id : isFoodPartnerAvailable._id},process.env.JWT_SECRET);
+      res.cookie("token",token);
+      res.json({
+            message : "food patner is loggedin",
+            foodpatner : {
+                  username : isFoodPartnerAvailable.username,
+                  email : isFoodPartnerAvailable.email
+            }
+      });
+
+}
+
+const foodPartnerLogout=(req,res)=>{
+      res.clearCookie("token");
+      res.json({
+            message : "food patner is logout"
+      })
+}
+
 module.exports= {
       userRegister,
       userLogin,
-      userLogout
+      userLogout,
+      foodPartnerRegister,
+      foodPartnerLogout,
+      foodPatnerLogin
 };

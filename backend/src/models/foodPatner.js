@@ -1,0 +1,20 @@
+const mongoose = require('mongoose');
+
+const foodPatnerSchema= mongoose.Schema({
+      username : {
+            type : String,
+            required : true
+      },
+      email : {
+            type : String,
+            required : true,
+            unique : true
+      },
+      password : {
+            type : String
+      }
+},{
+      timestamp : true
+});
+
+module.exports=mongoose.model('footPatner',foodPatnerSchema);
