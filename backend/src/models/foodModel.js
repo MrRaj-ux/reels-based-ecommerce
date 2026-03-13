@@ -17,4 +17,6 @@ const foodSchema=mongoose.Schema({
             type : mongoose.Schema.Types.ObjectId,
             ref : "foodPatner"
       }
-})
+});
+
+module.exports=mongoose.model('foodModel',foodSchema);
